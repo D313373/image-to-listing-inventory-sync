@@ -1,0 +1,154 @@
+NOTE: Folder layout changed — see S-Mart\LAYOUT.md and START_HERE.txt
+
+S-Mart — Best Offer haggling + post-sale thank-you
+=======================================================
+
+Laptop list floor: EBAY_MIN_LAPTOP_PRICE=250 (laptops only).
+Components: unchanged (EBAY_MIN_COMPONENT_PRICE + undercut).
+
+Best Offer (new publishes via ebay.sync createOffer/updateOffer)
+----------------------------------------------------------------
+EBAY_BEST_OFFER_ENABLED=true
+  → listingPolicies.bestOfferTerms.bestOfferEnabled
+  → autoDeclinePrice = list * (1 - EBAY_BEST_OFFER_MAX_DISCOUNT)   # default 15%
+  → autoAcceptPrice  = list * EBAY_BEST_OFFER_AUTO_ACCEPT_PCT     # default 97%
+
+Agent haggle (Trading GetBestOffers / RespondToBestOffer)
+---------------------------------------------------------
+Polled each ship_orders watch/run cycle when EBAY_BEST_OFFER_POLL=true.
+  - Offer >= ~97% of list → Accept
+  - Offer < 85% of list → Decline
+  - Mid-band first response → Counter at **90% of list**
+  - If they counter still below 90% → final Counter at **85%**
+    (SellerResponse: this is as low as we're going)
+  - After final 85% counter: Accept if they meet it, else Decline
+  - Short polite SellerResponse notes
+State: _Processing/ebay_messaging/best_offer_state.json
+
+Manual once:
+  py -3.11 tools\ship_orders.py best-offers
+  py -3.11 tools\ship_orders.py best-offers --dry-run
+
+Thank-you (Trading AddMemberMessageAAQToPartner)
+-----------------------------------------------
+ONLY after a completed sold checkout (newly_sold + order id; payment PAID when known).
+Never on Best Offer / ASQ Accept, Counter, or Decline — those stay offer messages only.
+  EBAY_THANK_YOU_ENABLED=true
+State: buyers/state/thank_you_sent.json
+
+Packing-slip cards (second Zebra)
+---------------------------------
+Card ZPL layout is ready but **off by default** (second Zebra / power adapter on hold).
+When ready: set EBAY_PACKING_SLIP_PRINTER + EBAY_PACKING_SLIP_ENABLED=true
+  → sold-sync prints pick/pack card (bin, unit, order, buyer, price)
+No ship-watch log spam while disabled or printer unset.
+State: _Processing/ebay_messaging/packing_slips_printed.json
+Manual: py -3.11 tools\label_print.py --packing-slip --unit-id <TAG>
+Logistics purchase/print stays gated separately.
+
+Buyer questions (Ask Seller) + admin escalate
+--------------------------------------------
+Polled each ship_orders watch/run when EBAY_BUYER_QUESTIONS_POLL=true.
+Trading: GetMemberMessages (Unanswered ASQ) → AddMemberMessageRTQ if we can answer.
+
+Auto-reply (catalog/FAQ + ASQ price haggle — never invents logistics):
+  - Specs: CPU/RAM/storage/display/battery/condition/OS/model from catalog
+  - Tracking: only if tracking_number already on the unit row
+  - Returns: points to listing return policy (no invented terms)
+  - Charger/included: only if notes mention it; else escalate
+  - Shipping ETA / "when will you ship" → always escalate
+  - Price asks ("will you do 170", "$170"): same bands as Best Offer
+      (near-list accept / 90% then 85% counters / below-floor decline)
+      via ASQ text reply. Accept tells buyer to BIN / Best Offer —
+      does NOT mark Sold or change qty (order sync remains SoR).
+      Ambiguous amounts / unsellable listing → escalate.
+      List price: catalog list_price when present, else GetItem.
+
+If no safe answer:
+  1) Alert file (human name): buyers/alerts/
+       <buyer>__<item>_<title>__<reason>__<message_id>.txt
+     Legacy mid-only names still dual-read / auto-renamed on poll.
+     + OPEN_ALERTS.txt index; optional unit BUYER_QUESTION.txt
+  2) Desktop copy (EBAY_ADMIN_DESKTOP_ALERT=true):
+       %USERPROFILE%\Desktop\SMart_buyer_question_alerts\
+  3) Email admin (EBAY_BUYER_QUESTIONS_EMAIL=true) via Gmail SMTP:
+       EBAY_ADMIN_EMAIL (default EMAIL_USER) using EMAIL_USER + EMAIL_PASSWORD
+
+Admin reply from alert file (no eBay UI):
+  Template:
+    BUYER QUESTION — NEEDS ADMIN REPLY
+    <type intent/reply here>
+    ==================================
+    …metadata…
+  ship_orders watch runs process_admin_alert_replies each cycle:
+    - reads fill zone above =====
+    - polishes with SELLER_REPLY_STYLE (deterministic; no LLM)
+    - sends AddMemberMessageRTQ; archives to buyers/alerts/done/
+    - ambiguous/unsafe intent → needs_clarify (file stays open)
+  Env: EBAY_ADMIN_ALERT_REPLY_ENABLED=true
+  Manual: py -3.11 tools\ship_orders.py admin-alert-replies [--dry-run]
+
+Inventory / catalog alerts (same fill-zone protocol):
+  Header: NEEDS ADMIN
+  Name: inventory__<unit>_<title>__<reason>.txt
+  Admin notes above ===== → archive + clear WAITING_FOR_ADMIN + READY_FOR_REVIEW
+  (no eBay message). Opened from quarantine for hold/incomplete/etc.
+
+Photo-retake alert directories:
+  buyers/alerts/retake__<unit>__<title>/
+  Drop images into the folder. Watch moves them to
+  inventory/units/<unit>/photos/, queues intake/drop-photos-here
+  retake batch, clears WAITING_FOR_PHOTOS, writes PHOTOS_READY.
+  Env: EBAY_PHOTO_RETAKE_ALERT_ENABLED=true
+  Manual: py -3.11 tools\ship_orders.py alerts-hub [--dry-run]
+
+Env:
+  EBAY_BUYER_QUESTIONS_ENABLED=true
+  EBAY_BUYER_QUESTIONS_POLL=true
+  EBAY_BUYER_QUESTIONS_AUTO_REPLY=true
+  EBAY_ASQ_HAGGLE_ENABLED=true
+  EBAY_ADMIN_ALERT_REPLY_ENABLED=true
+  EBAY_BUYER_QUESTIONS_EMAIL=true
+  EBAY_BUYER_QUESTIONS_LOOKBACK_DAYS=14
+  EBAY_ADMIN_EMAIL=
+  EBAY_ADMIN_DESKTOP_ALERT=true
+
+Manual once:
+  py -3.11 tools\ship_orders.py buyer-questions
+  py -3.11 tools\ship_orders.py buyer-questions --dry-run
+
+State: buyers/state/buyer_questions_state.json
+  (handled + asq_haggle + admin_alert_replies)
+
+Seller feedback (LeaveFeedback) — default OFF
+---------------------------------------------
+After sold+fulfilled (or shipped+tracking) rows appear in catalog:
+  EBAY_FEEDBACK_ENABLED=false   # flip true after a dry-run/live smoke
+  EBAY_FEEDBACK_POLL=true
+  EBAY_FEEDBACK_COMMENT=Great buyer — thank you for your purchase from S-Mart!
+Uses Trading LeaveFeedback (ItemID + ebay_line_item_id as TransactionID).
+Dedup: buyers/state/feedback_left.json
+Does not change catalog status/qty — fulfillment/sold sync stays SoR.
+If Trading returns scope/permission errors, leave gated off and re-consent
+with base api_scope (same as other Trading calls).
+Manual:
+  py -3.11 tools\ship_orders.py feedback --dry-run
+  py -3.11 tools\ship_orders.py feedback
+
+How admin sees it
+-----------------
+- Email to EBAY_ADMIN_EMAIL (same Gmail inbox used for intake if EMAIL_USER matches)
+- Folder watch: S-Mart\_Processing\buyer_question_alerts\
+- Desktop folder: Desktop\SMart_buyer_question_alerts\ (when enabled)
+- run_intake already runs ship_orders watch → picks this up every poll cycle
+
+Existing live listings
+----------------------
+Best Offer + $250 floor apply to **new** sync publishes by default.
+Do not mass-update live items unless you ask (would need ebay.sync / offer PUT).
+
+Scopes
+------
+Uses existing user OAuth + base api_scope via Trading IAF token.
+Re-consent only if Trading calls return scope/permission errors.
+Logistics stays gated (EBAY_SHIP_AUTO_PURCHASE=false).

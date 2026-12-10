@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+!env.example
+!env.*.example
+*.env
+node_modules/
+__pycache__/
+*.pyc
+.agent-serve/
+memory/
+mail-intake/state/*.json
+*.log
+*.pem
+*.key

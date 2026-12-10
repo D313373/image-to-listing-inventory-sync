@@ -1,0 +1,24 @@
+# Route clean URLs to index.php for this deletion endpoint + queue API.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /ebay/marketplace-deletion/
+
+    # Deny direct web reads of queued JSON (PII).
+    RewriteRule ^queue/pending/ - [F,L]
+    RewriteRule ^queue/done/ - [F,L]
+
+    # Keep real files (index.php, config.php) as-is.
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # /queue and /queue/ack → index.php
+    RewriteRule ^queue/?$ index.php [L,QSA]
+    RewriteRule ^queue/ack/?$ index.php [L,QSA]
+
+    # Bare endpoint → index.php
+    RewriteRule ^$ index.php [L,QSA]
+</IfModule>
+
+# Block listing of queue dirs even if rewrite misses.
+Options -Indexes

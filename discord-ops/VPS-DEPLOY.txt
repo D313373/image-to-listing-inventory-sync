@@ -1,0 +1,45 @@
+S-Mart Discord ops — Linux deployment outline
+==================================================
+
+This public repository does not contain secrets, live channel IDs, or generated deployment tarballs.
+Deploy from a clean checkout or release archive and keep the real `.env` only on the host.
+
+1) Copy the tree to the deployment host, install dependencies, and configure env:
+
+   cp -a discord-ops /opt/s-mart-discord-ops/
+   cd /opt/s-mart-discord-ops
+   npm install
+   cp .env.example .env
+   nano .env
+
+   Fill at least: DISCORD_BOT_TOKEN, DISCORD_PUBLIC_KEY, DISCORD_APPLICATION_ID,
+   DISCORD_GUILD_ID, DISCORD_CHANNEL_BEARER, the DISCORD_CHANNEL_* IDs,
+   S_MART_API_TOKEN, and the eBay OAuth variables needed by the enabled paths.
+
+2) Run the agent and gateway as separate long-lived services:
+
+   npx --yes "@grok/agent-sdk@0.7.6" serve --dir . --mode single --dev
+   npx --yes tsx gateway/discord-gateway.ts
+
+   In production use systemd units rather than interactive terminals.
+
+3) Expose the gateway over HTTPS and configure the Discord Interactions Endpoint URL:
+
+   https://<your-gateway-host>/interactions
+
+4) Validate before exposing real staff workflows:
+
+   npx tsc --noEmit
+   npm run -s selftest
+   curl -s http://127.0.0.1:8787/healthz
+
+5) Optional #intake worker:
+
+   cp -a mail-intake /opt/s-mart-discord-ops/
+   pip3 install -r /opt/s-mart-discord-ops/mail-intake/requirements.txt
+   cp mail-intake/systemd/s-mart-intake-worker.service /etc/systemd/system/
+   systemctl daemon-reload
+   systemctl enable --now s-mart-intake-worker.service
+   curl -s http://127.0.0.1:8788/healthz
+
+Keep EBAY_LIST_ENABLED and EBAY_SELL_PATCH_ENABLED disabled until the environment is deliberately ready for live eBay writes.

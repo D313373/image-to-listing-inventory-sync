@@ -1,0 +1,619 @@
+[
+  {
+    "fn": "deepMerge",
+    "args": [
+      {
+        "a": {
+          "x": 1,
+          "keep": true
+        },
+        "arr": [
+          1,
+          2
+        ],
+        "n": 1
+      },
+      {
+        "a": {
+          "x": 2,
+          "new": 3
+        },
+        "arr": [
+          9
+        ],
+        "n": null
+      }
+    ],
+    "expect": {
+      "a": {
+        "x": 2,
+        "keep": true,
+        "new": 3
+      },
+      "arr": [
+        9
+      ],
+      "n": 1
+    }
+  },
+  {
+    "fn": "normalizeCondition",
+    "args": [
+      "Used",
+      null
+    ],
+    "expect": "used"
+  },
+  {
+    "fn": "normalizeCondition",
+    "args": [
+      null,
+      "NEW_OTHER"
+    ],
+    "expect": "used"
+  },
+  {
+    "fn": "normalizeCondition",
+    "args": [
+      null,
+      "NEW"
+    ],
+    "expect": "new"
+  },
+  {
+    "fn": "normalizeCondition",
+    "args": [
+      "Seller Refurbished",
+      null
+    ],
+    "expect": "refurbished"
+  },
+  {
+    "fn": "normalizeCondition",
+    "args": [
+      null,
+      "FOR_PARTS_OR_NOT_WORKING"
+    ],
+    "expect": "for_parts"
+  },
+  {
+    "fn": "normalizeCondition",
+    "args": [
+      null,
+      null
+    ],
+    "expect": ""
+  },
+  {
+    "fn": "packageColumns",
+    "args": [
+      {
+        "weight": {
+          "value": 2,
+          "unit": "POUND"
+        },
+        "dimensions": {
+          "length": 15.24,
+          "width": 7.62,
+          "height": 2.54,
+          "unit": "CENTIMETER"
+        }
+      }
+    ],
+    "expect": {
+      "package_weight_oz": 32.0,
+      "package_length_in": 6.0,
+      "package_width_in": 3.0,
+      "package_height_in": 1.0
+    }
+  },
+  {
+    "fn": "packageColumns",
+    "args": [
+      null
+    ],
+    "expect": {}
+  },
+  {
+    "fn": "promoteFromEnvelopes",
+    "args": [
+      {
+        "condition": "USED_GOOD",
+        "availability": {
+          "shipToLocationAvailability": {
+            "quantity": 3
+          }
+        },
+        "product": {
+          "title": "T",
+          "aspects": {
+            "Brand": [
+              "Dell"
+            ]
+          },
+          "upc": [
+            "1"
+          ]
+        }
+      },
+      {
+        "categoryId": "177",
+        "sku": "S1",
+        "pricingSummary": {
+          "price": {
+            "value": "10",
+            "currency": "USD"
+          }
+        },
+        "listingPolicies": {
+          "returnPolicyId": "R"
+        }
+      },
+      {
+        "listing": {
+          "listingId": "L1"
+        },
+        "offerId": "O1"
+      }
+    ],
+    "expect": {
+      "title": "T",
+      "item_specifics": {
+        "Brand": [
+          "Dell"
+        ]
+      },
+      "upc": "1",
+      "condition_id": "USED_GOOD",
+      "condition_normalized": "used",
+      "qty_on_hand": 3,
+      "category_id": "177",
+      "ebay_sku": "S1",
+      "list_price": "10.00",
+      "return_policy_id": "R",
+      "ebay_item_id": "L1",
+      "ebay_offer_id": "O1"
+    }
+  },
+  {
+    "fn": "overlayOps",
+    "args": [
+      {
+        "product": {
+          "brand": "B",
+          "title": "old"
+        }
+      },
+      {
+        "pricingSummary": {
+          "price": {
+            "currency": "CAD"
+          }
+        },
+        "someKey": 1
+      },
+      {
+        "title": "New T",
+        "qty_on_hand": 4,
+        "list_price": "12.5"
+      }
+    ],
+    "expect": {
+      "item": {
+        "product": {
+          "brand": "B",
+          "title": "New T"
+        },
+        "availability": {
+          "shipToLocationAvailability": {
+            "quantity": 4
+          }
+        }
+      },
+      "offer": {
+        "pricingSummary": {
+          "price": {
+            "currency": "CAD",
+            "value": "12.50"
+          }
+        },
+        "someKey": 1,
+        "availableQuantity": 4
+      }
+    }
+  },
+  {
+    "fn": "patchBodyForField",
+    "args": [
+      "title",
+      "  Hello  "
+    ],
+    "expect": {
+      "title": "Hello",
+      "ebay_inventory_item": {
+        "product": {
+          "title": "Hello"
+        }
+      }
+    }
+  },
+  {
+    "fn": "patchBodyForField",
+    "args": [
+      "price",
+      "55.9"
+    ],
+    "expect": {
+      "list_price": "55.90",
+      "ebay_offer": {
+        "pricingSummary": {
+          "price": {
+            "value": "55.90"
+          }
+        }
+      }
+    }
+  },
+  {
+    "fn": "patchBodyForField",
+    "args": [
+      "qty",
+      "3"
+    ],
+    "expect": {
+      "qty_on_hand": 3,
+      "ebay_inventory_item": {
+        "availability": {
+          "shipToLocationAvailability": {
+            "quantity": 3
+          }
+        }
+      },
+      "ebay_offer": {
+        "availableQuantity": 3
+      }
+    }
+  },
+  {
+    "fn": "patchBodyForField",
+    "args": [
+      "status",
+      "held"
+    ],
+    "expect": {
+      "status": "held"
+    }
+  },
+  {
+    "fn": "patchBodyForField",
+    "args": [
+      "condition",
+      "USED_GOOD"
+    ],
+    "expect": {
+      "condition_id": "USED_GOOD",
+      "condition_normalized": "used",
+      "ebay_inventory_item": {
+        "condition": "USED_GOOD"
+      }
+    }
+  },
+  {
+    "fn": "patchBodyForField",
+    "args": [
+      "specifics",
+      "Brand: Dell\nType: DDR4, DDR5"
+    ],
+    "expect": {
+      "item_specifics": {
+        "Brand": [
+          "Dell"
+        ],
+        "Type": [
+          "DDR4",
+          "DDR5"
+        ]
+      },
+      "ebay_inventory_item": {
+        "product": {
+          "aspects": {
+            "Brand": [
+              "Dell"
+            ],
+            "Type": [
+              "DDR4",
+              "DDR5"
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "fn": "patchBodyForField",
+    "args": [
+      "package",
+      "8 oz 6x3x1 in"
+    ],
+    "expect": {
+      "package_weight_oz": 8.0,
+      "package_length_in": 6.0,
+      "package_width_in": 3.0,
+      "package_height_in": 1.0,
+      "ebay_inventory_item": {
+        "packageWeightAndSize": {
+          "weight": {
+            "value": 8,
+            "unit": "OUNCE"
+          },
+          "dimensions": {
+            "length": 6,
+            "width": 3,
+            "height": 1,
+            "unit": "INCH"
+          }
+        }
+      }
+    }
+  },
+  {
+    "fn": "patchBodyForField",
+    "args": [
+      "category",
+      "170083"
+    ],
+    "expect": {
+      "category_id": "170083",
+      "ebay_offer": {
+        "categoryId": "170083"
+      }
+    }
+  },
+  {
+    "fn": "patchBodyForField",
+    "args": [
+      "description",
+      "<p>Hi</p>"
+    ],
+    "expect": {
+      "description_html": "<p>Hi</p>",
+      "ebay_inventory_item": {
+        "product": {
+          "description": "<p>Hi</p>"
+        }
+      },
+      "ebay_offer": {
+        "listingDescription": "<p>Hi</p>"
+      }
+    }
+  },
+  {
+    "fn": "patchBodyForField",
+    "args": [
+      "package",
+      "nonsense"
+    ],
+    "expect": null
+  },
+  {
+    "fn": "patchBodyForField",
+    "args": [
+      "specifics",
+      "no colon here"
+    ],
+    "expect": null
+  },
+  {
+    "fn": "unitRef",
+    "args": [
+      {
+        "id": "24",
+        "unit_id": null,
+        "sku": null,
+        "source_item_id": "RAM_CRUCIAL_16GB_3200_7F153E",
+        "ebay_sku": null,
+        "title": "Crucial 16GB DDR4-3200"
+      }
+    ],
+    "expect": "RAM_CRUCIAL_16GB_3200_7F153E"
+  },
+  {
+    "fn": "unitRef",
+    "args": [
+      {
+        "id": "7",
+        "unit_id": null,
+        "sku": null,
+        "source_item_id": null
+      }
+    ],
+    "expect": "7"
+  },
+  {
+    "fn": "unitRef",
+    "args": [
+      {
+        "id": 7,
+        "unit_id": "U1",
+        "sku": "S1",
+        "source_item_id": "X"
+      }
+    ],
+    "expect": "U1"
+  },
+  {
+    "fn": "unitRef",
+    "args": [
+      {
+        "id": 7,
+        "unit_id": "",
+        "sku": "S1",
+        "source_item_id": "X"
+      }
+    ],
+    "expect": "S1"
+  },
+  {
+    "fn": "unitRef",
+    "args": [
+      {}
+    ],
+    "expect": ""
+  },
+  {
+    "fn": "unitAliases",
+    "args": [
+      {
+        "id": "24",
+        "unit_id": null,
+        "sku": null,
+        "source_item_id": "RAM_CRUCIAL_16GB_3200_7F153E",
+        "ebay_sku": "SKU9",
+        "title": "Crucial 16GB DDR4-3200"
+      }
+    ],
+    "expect": [
+      "RAM_CRUCIAL_16GB_3200_7F153E",
+      "24",
+      "SKU9"
+    ]
+  },
+  {
+    "fn": "unitMatches",
+    "args": [
+      {
+        "id": "24",
+        "unit_id": null,
+        "sku": null,
+        "source_item_id": "RAM_CRUCIAL_16GB_3200_7F153E",
+        "ebay_sku": null,
+        "title": "Crucial 16GB DDR4-3200"
+      },
+      "24"
+    ],
+    "expect": true
+  },
+  {
+    "fn": "unitMatches",
+    "args": [
+      {
+        "id": "24",
+        "unit_id": null,
+        "sku": null,
+        "source_item_id": "RAM_CRUCIAL_16GB_3200_7F153E",
+        "ebay_sku": null,
+        "title": "Crucial 16GB DDR4-3200"
+      },
+      24
+    ],
+    "expect": true
+  },
+  {
+    "fn": "unitMatches",
+    "args": [
+      {
+        "id": "24",
+        "unit_id": null,
+        "sku": null,
+        "source_item_id": "RAM_CRUCIAL_16GB_3200_7F153E",
+        "ebay_sku": null,
+        "title": "Crucial 16GB DDR4-3200"
+      },
+      "RAM_CRUCIAL_16GB_3200_7F153E"
+    ],
+    "expect": true
+  },
+  {
+    "fn": "unitMatches",
+    "args": [
+      {
+        "id": "24",
+        "unit_id": null,
+        "sku": null,
+        "source_item_id": "RAM_CRUCIAL_16GB_3200_7F153E",
+        "ebay_sku": null,
+        "title": "Crucial 16GB DDR4-3200"
+      },
+      "nope"
+    ],
+    "expect": false
+  },
+  {
+    "fn": "unitMatches",
+    "args": [
+      {
+        "id": "24",
+        "unit_id": null,
+        "sku": null,
+        "source_item_id": "RAM_CRUCIAL_16GB_3200_7F153E",
+        "ebay_sku": null,
+        "title": "Crucial 16GB DDR4-3200"
+      },
+      ""
+    ],
+    "expect": false
+  },
+  {
+    "fn": "unitPathKey",
+    "args": [
+      {
+        "id": "24",
+        "unit_id": "U"
+      }
+    ],
+    "expect": "24"
+  },
+  {
+    "fn": "unitPathKey",
+    "args": [
+      {
+        "id": null,
+        "unit_id": "U"
+      }
+    ],
+    "expect": "U"
+  },
+  {
+    "fn": "unitAliases",
+    "args": [
+      {
+        "id": "61",
+        "unit_id": null,
+        "sku": null,
+        "source_item_id": "discord-123-lot-1",
+        "config_key": "lot|discord|DISCORD_LOT_AB12_1"
+      }
+    ],
+    "expect": [
+      "discord-123-lot-1",
+      "61",
+      "DISCORD_LOT_AB12_1"
+    ]
+  },
+  {
+    "fn": "unitMatches",
+    "args": [
+      {
+        "id": "61",
+        "unit_id": null,
+        "sku": null,
+        "source_item_id": "discord-123-lot-1",
+        "config_key": "lot|discord|DISCORD_LOT_AB12_1"
+      },
+      "DISCORD_LOT_AB12_1"
+    ],
+    "expect": true
+  },
+  {
+    "fn": "unitAliases",
+    "args": [
+      {
+        "id": "1",
+        "config_key": "nopipes"
+      }
+    ],
+    "expect": [
+      "1"
+    ]
+  }
+]

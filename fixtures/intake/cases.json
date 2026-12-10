@@ -1,0 +1,415 @@
+{
+  "doc": "Golden cases for the Discord #intake channel. Regenerate with INTAKE_GOLDEN_REGEN=1 (see mail-intake/tests/test_intake_golden.py).",
+  "cases": [
+    {
+      "name": "complete_machine_individual_sku",
+      "content": "Dell Latitude 5400 laptop service tag ABC123 price:$440",
+      "images": 3,
+      "expect": {
+        "understood": "**Understood: 1 item from 3 photos** (one item)\n1. **item** · complete machine, its own SKU · 3 photos · overrides: list_price=$440.00 (replace the agent's values) → {{thread:ITEM_DISC_207793_1}}\n_Wrong? Fix it in the item's thread: reply `field:value` (e.g. `qty:3`, `price:$440`, `lot:no`) or with photos, or use the buttons (Re-run read, Remove photo, Split, Merge, Skip)._",
+        "warning_codes": [],
+        "units": [
+          {
+            "unit_id": "ITEM_DISC_207793_1",
+            "label": "item-1",
+            "state": "drafted",
+            "is_lot": false,
+            "item_type": "machine",
+            "listing_policy": "individual_sku",
+            "qty": 1,
+            "list_price": 440.0,
+            "title": "Crucial 16GB DDR4-3200 SODIMM CT16G4SFRA32A",
+            "overrides": [
+              "list_price"
+            ],
+            "photos": 3,
+            "missing": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "identical_components_bump_qty",
+      "content": "Crucial 16GB DDR4 sticks qty:3 price:$55",
+      "images": 2,
+      "expect": {
+        "understood": "**Understood: 1 item from 2 photos** (one item)\n1. **item** · 2 photos · overrides: qty_on_hand=3, list_price=$55.00 (replace the agent's values) → {{thread:ITEM_DISC_207793_1}}\n_Wrong? Fix it in the item's thread: reply `field:value` (e.g. `qty:3`, `price:$440`, `lot:no`) or with photos, or use the buttons (Re-run read, Remove photo, Split, Merge, Skip)._",
+        "warning_codes": [],
+        "units": [
+          {
+            "unit_id": "ITEM_DISC_207793_1",
+            "label": "item-1",
+            "state": "drafted",
+            "is_lot": false,
+            "item_type": "ram",
+            "listing_policy": "bump_qty",
+            "qty": 3,
+            "list_price": 55.0,
+            "title": "Crucial 16GB DDR4-3200 SODIMM CT16G4SFRA32A",
+            "overrides": [
+              "list_price",
+              "qty_on_hand"
+            ],
+            "photos": 2,
+            "missing": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "lot_keyword_stated_value",
+      "content": "lot of 4 DDR4 sticks asking $100",
+      "images": 2,
+      "expect": {
+        "understood": "**Understood: 1 item from 2 photos** (one item)\n1. **LOT** (the word \"lot\" in the text) · 2 photos · stated $100.00 → list $96.97 (96.96951% of stated) → {{thread:LOT_DISC_9B32B5_1}}\n_Wrong? Fix it in the item's thread: reply `field:value` (e.g. `qty:3`, `price:$440`, `lot:no`) or with photos, or use the buttons (Re-run read, Remove photo, Split, Merge, Skip)._",
+        "warning_codes": [],
+        "units": [
+          {
+            "unit_id": "LOT_DISC_9B32B5_1",
+            "label": "lot-1",
+            "state": "drafted",
+            "is_lot": true,
+            "item_type": "lot",
+            "listing_policy": "lot",
+            "qty": 1,
+            "list_price": 96.97,
+            "title": "Crucial 16GB DDR4-3200 SODIMM CT16G4SFRA32A",
+            "overrides": [],
+            "photos": 2,
+            "missing": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "lot_price_override_replaces_formula",
+      "content": "lot of 4 DDR4 sticks $500 price:$450",
+      "images": 1,
+      "expect": {
+        "understood": "**Understood: 1 item from 1 photo** (one item)\n1. **LOT** (the word \"lot\" in the text) · 1 photo · price override $450.00 (replaces the lot rule) · overrides: list_price=$450.00 (replace the agent's values) → {{thread:LOT_DISC_9B32B5_1}}\n_Wrong? Fix it in the item's thread: reply `field:value` (e.g. `qty:3`, `price:$440`, `lot:no`) or with photos, or use the buttons (Re-run read, Remove photo, Split, Merge, Skip)._",
+        "warning_codes": [],
+        "units": [
+          {
+            "unit_id": "LOT_DISC_9B32B5_1",
+            "label": "lot-1",
+            "state": "drafted",
+            "is_lot": true,
+            "item_type": "lot",
+            "listing_policy": "lot",
+            "qty": 1,
+            "list_price": 450.0,
+            "title": "Crucial 16GB DDR4-3200 SODIMM CT16G4SFRA32A",
+            "overrides": [
+              "list_price"
+            ],
+            "photos": 1,
+            "missing": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "multi_component_one_photo_sold_individually",
+      "content": "ram and ssd price:$20",
+      "images": 1,
+      "vl": "two_crops",
+      "expect": {
+        "understood": "**Understood: 1 item from 1 photo** (one item)\n1. **item** · 1 photo · VL will look for several components in the photo and split them · overrides: list_price=$20.00 (replace the agent's values) → {{thread:ITEM_DISC_207793_1}}\n_Wrong? Fix it in the item's thread: reply `field:value` (e.g. `qty:3`, `price:$440`, `lot:no`) or with photos, or use the buttons (Re-run read, Remove photo, Split, Merge, Skip)._",
+        "warning_codes": [],
+        "units": [
+          {
+            "unit_id": "ITEM_DISC_00927D_1c2",
+            "label": "item-1-crop-2",
+            "state": "drafted",
+            "is_lot": false,
+            "item_type": "ram",
+            "listing_policy": "bump_qty",
+            "qty": 1,
+            "list_price": null,
+            "title": "Crucial 16GB DDR4-3200 SODIMM CT16G4SFRA32A",
+            "overrides": [],
+            "photos": 1,
+            "missing": [
+              "list_price"
+            ]
+          },
+          {
+            "unit_id": "ITEM_DISC_207793_1",
+            "label": "item-1",
+            "state": "drafted",
+            "is_lot": false,
+            "item_type": "ram",
+            "listing_policy": "bump_qty",
+            "qty": 1,
+            "list_price": 20.0,
+            "title": "Crucial 16GB DDR4-3200 SODIMM CT16G4SFRA32A",
+            "overrides": [
+              "list_price"
+            ],
+            "photos": 1,
+            "missing": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "multi_photo_non_lot_same_item",
+      "content": "Samsung 8GB DDR4 SODIMM price:$18",
+      "images": 4,
+      "expect": {
+        "understood": "**Understood: 1 item from 4 photos** (one item)\n1. **item** · 4 photos · overrides: list_price=$18.00 (replace the agent's values) → {{thread:ITEM_DISC_207793_1}}\n_Wrong? Fix it in the item's thread: reply `field:value` (e.g. `qty:3`, `price:$440`, `lot:no`) or with photos, or use the buttons (Re-run read, Remove photo, Split, Merge, Skip)._",
+        "warning_codes": [],
+        "units": [
+          {
+            "unit_id": "ITEM_DISC_207793_1",
+            "label": "item-1",
+            "state": "drafted",
+            "is_lot": false,
+            "item_type": "ram",
+            "listing_policy": "bump_qty",
+            "qty": 1,
+            "list_price": 18.0,
+            "title": "Crucial 16GB DDR4-3200 SODIMM CT16G4SFRA32A",
+            "overrides": [
+              "list_price"
+            ],
+            "photos": 4,
+            "missing": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "friendly_dashes_mixed_message",
+      "content": "Dell Latitude 5400 laptop price:$440\n---\nlot of ram $100 photos:2\n---\nssd qty:2 sku:SSD1 price:$30",
+      "images": 4,
+      "expect": {
+        "understood": "**Understood: 3 items from 4 photos** (split on `---`)\n1. **item** · complete machine, its own SKU · 1 photo · VL will look for several components in the photo and split them · overrides: list_price=$440.00 (replace the agent's values) → {{thread:ITEM_DISC_207793_1}}\n2. **LOT** (the word \"lot\" in the text) · 2 photos · stated $100.00 → list $96.97 (96.96951% of stated) → {{thread:LOT_DISC_41BFA3_2}}\n3. **item** · 1 photo · VL will look for several components in the photo and split them · overrides: qty_on_hand=2, ebay_sku=SSD1, list_price=$30.00 (replace the agent's values) → {{thread:ITEM_DISC_5E87BA_3}}\n_Wrong? Fix it in the item's thread: reply `field:value` (e.g. `qty:3`, `price:$440`, `lot:no`) or with photos, or use the buttons (Re-run read, Remove photo, Split, Merge, Skip)._",
+        "warning_codes": [],
+        "units": [
+          {
+            "unit_id": "ITEM_DISC_207793_1",
+            "label": "item-1",
+            "state": "drafted",
+            "is_lot": false,
+            "item_type": "machine",
+            "listing_policy": "individual_sku",
+            "qty": 1,
+            "list_price": 440.0,
+            "title": "Crucial 16GB DDR4-3200 SODIMM CT16G4SFRA32A",
+            "overrides": [
+              "list_price"
+            ],
+            "photos": 1,
+            "missing": []
+          },
+          {
+            "unit_id": "ITEM_DISC_5E87BA_3",
+            "label": "item-3",
+            "state": "drafted",
+            "is_lot": false,
+            "item_type": "ram",
+            "listing_policy": "bump_qty",
+            "qty": 2,
+            "list_price": 30.0,
+            "title": "Crucial 16GB DDR4-3200 SODIMM CT16G4SFRA32A",
+            "overrides": [
+              "ebay_sku",
+              "list_price",
+              "qty_on_hand"
+            ],
+            "photos": 1,
+            "missing": []
+          },
+          {
+            "unit_id": "LOT_DISC_41BFA3_2",
+            "label": "lot-2",
+            "state": "drafted",
+            "is_lot": true,
+            "item_type": "lot",
+            "listing_policy": "lot",
+            "qty": 1,
+            "list_price": 96.97,
+            "title": "Crucial 16GB DDR4-3200 SODIMM CT16G4SFRA32A",
+            "overrides": [],
+            "photos": 2,
+            "missing": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "email_delimiter_semantics",
+      "content": "Dell 7490 laptop\n~~~~~\nlot of ram $100\n~~~~~\nssd",
+      "images": 3,
+      "expect": {
+        "understood": "**Understood: 3 items from 3 photos** (split on `~~~~~`)\n1. **item** · complete machine, its own SKU · 1 photo · VL will look for several components in the photo and split them → {{thread:ITEM_DISC_207793_1}}\n2. **LOT** (the word \"lot\" in the text) · 1 photo · stated $100.00 → list $96.97 (96.96951% of stated) → {{thread:LOT_DISC_41BFA3_2}}\n3. **item** · 1 photo · VL will look for several components in the photo and split them → {{thread:ITEM_DISC_5E87BA_3}}\n_Wrong? Fix it in the item's thread: reply `field:value` (e.g. `qty:3`, `price:$440`, `lot:no`) or with photos, or use the buttons (Re-run read, Remove photo, Split, Merge, Skip)._",
+        "warning_codes": [],
+        "units": [
+          {
+            "unit_id": "ITEM_DISC_207793_1",
+            "label": "item-1",
+            "state": "drafted",
+            "is_lot": false,
+            "item_type": "machine",
+            "listing_policy": "individual_sku",
+            "qty": 1,
+            "list_price": null,
+            "title": "Crucial 16GB DDR4-3200 SODIMM CT16G4SFRA32A",
+            "overrides": [],
+            "photos": 1,
+            "missing": [
+              "list_price"
+            ]
+          },
+          {
+            "unit_id": "ITEM_DISC_5E87BA_3",
+            "label": "item-3",
+            "state": "drafted",
+            "is_lot": false,
+            "item_type": "ram",
+            "listing_policy": "bump_qty",
+            "qty": 1,
+            "list_price": null,
+            "title": "Crucial 16GB DDR4-3200 SODIMM CT16G4SFRA32A",
+            "overrides": [],
+            "photos": 1,
+            "missing": [
+              "list_price"
+            ]
+          },
+          {
+            "unit_id": "LOT_DISC_41BFA3_2",
+            "label": "lot-2",
+            "state": "drafted",
+            "is_lot": true,
+            "item_type": "lot",
+            "listing_policy": "lot",
+            "qty": 1,
+            "list_price": 96.97,
+            "title": "Crucial 16GB DDR4-3200 SODIMM CT16G4SFRA32A",
+            "overrides": [],
+            "photos": 1,
+            "missing": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "warnings_never_silent",
+      "content": "colour:red qty:abc\n---\nssd status:listed price:$9",
+      "images": 3,
+      "expect": {
+        "understood": "**Understood: 2 items from 3 photos** (split on `---`)\n1. **item** · 1 photo · VL will look for several components in the photo and split them → {{thread:ITEM_DISC_207793_1}}\n2. **item** · 1 photo · VL will look for several components in the photo and split them · overrides: list_price=$9.00 (replace the agent's values) → {{thread:ITEM_DISC_937213_2}}\n**Warnings**\n• 2 item blocks but 3 unclaimed images: one photo each in order and 1 left unassigned. Say how many photos each item has with `photos:N`\n• item 1: unknown key `colour` (line kept as plain text, not applied): `colour:red`\n• item 1: `qty`: qty `abc` must be a whole number >= 1 (ignored)\n• item 2: `status` is owned by the system and can't be set from intake (ignored)\n_Wrong? Fix it in the item's thread: reply `field:value` (e.g. `qty:3`, `price:$440`, `lot:no`) or with photos, or use the buttons (Re-run read, Remove photo, Split, Merge, Skip)._",
+        "warning_codes": [
+          "photo_count_mismatch",
+          "unknown_key",
+          "bad_value",
+          "not_overridable"
+        ],
+        "units": [
+          {
+            "unit_id": "ITEM_DISC_207793_1",
+            "label": "item-1",
+            "state": "drafted",
+            "is_lot": false,
+            "item_type": "ram",
+            "listing_policy": "bump_qty",
+            "qty": 1,
+            "list_price": null,
+            "title": "Crucial 16GB DDR4-3200 SODIMM CT16G4SFRA32A",
+            "overrides": [],
+            "photos": 1,
+            "missing": [
+              "list_price"
+            ]
+          },
+          {
+            "unit_id": "ITEM_DISC_937213_2",
+            "label": "item-2",
+            "state": "drafted",
+            "is_lot": false,
+            "item_type": "ram",
+            "listing_policy": "bump_qty",
+            "qty": 1,
+            "list_price": 9.0,
+            "title": "Crucial 16GB DDR4-3200 SODIMM CT16G4SFRA32A",
+            "overrides": [
+              "list_price"
+            ],
+            "photos": 1,
+            "missing": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "lot_no_declaration",
+      "content": "lot of ram sticks lot:no qty:2 price:$12",
+      "images": 1,
+      "expect": {
+        "understood": "**Understood: 1 item from 1 photo** (one item)\n1. **item** · 1 photo · VL will look for several components in the photo and split them · overrides: qty_on_hand=2, list_price=$12.00 (replace the agent's values) → {{thread:ITEM_DISC_207793_1}}\n**Warnings**\n• item 1: the word \"lot\" appears in the text but `lot:no` wins: sold as individual item(s)\n_Wrong? Fix it in the item's thread: reply `field:value` (e.g. `qty:3`, `price:$440`, `lot:no`) or with photos, or use the buttons (Re-run read, Remove photo, Split, Merge, Skip)._",
+        "warning_codes": [
+          "lot_keyword_overridden"
+        ],
+        "units": [
+          {
+            "unit_id": "ITEM_DISC_207793_1",
+            "label": "item-1",
+            "state": "drafted",
+            "is_lot": false,
+            "item_type": "ram",
+            "listing_policy": "bump_qty",
+            "qty": 2,
+            "list_price": 12.0,
+            "title": "Crucial 16GB DDR4-3200 SODIMM CT16G4SFRA32A",
+            "overrides": [
+              "list_price",
+              "qty_on_hand"
+            ],
+            "photos": 1,
+            "missing": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "all_vl_fields_overridden",
+      "content": "title:Fully Specified Item brand:Acme mpn:A1 upc:012345678905 specifics:Type=DDR4 condition:new defects:none type:ram weight:2oz dims:6x3x1in price:$10 category:175673",
+      "images": 1,
+      "expect": {
+        "understood": "**Understood: 1 item from 1 photo** (one item)\n1. **item** · 1 photo · VL will look for several components in the photo and split them · overrides: title=Fully Specified Item, brand=Acme, mpn=A1, upc=012345678905, item_specifics=Type=DDR4, condition_id=NEW, condition_description=none, item_type=ram, package_weight_oz=2 oz, package_dimensions=6x3x1 in, list_price=$10.00, category_id=175673 (replace the agent's values) → {{thread:ITEM_DISC_207793_1}}\n_Wrong? Fix it in the item's thread: reply `field:value` (e.g. `qty:3`, `price:$440`, `lot:no`) or with photos, or use the buttons (Re-run read, Remove photo, Split, Merge, Skip)._",
+        "warning_codes": [],
+        "units": [
+          {
+            "unit_id": "ITEM_DISC_207793_1",
+            "label": "item-1",
+            "state": "drafted",
+            "is_lot": false,
+            "item_type": "ram",
+            "listing_policy": "bump_qty",
+            "qty": 1,
+            "list_price": 10.0,
+            "title": "Fully Specified Item",
+            "overrides": [
+              "brand",
+              "category_id",
+              "condition_description",
+              "condition_id",
+              "item_specifics",
+              "item_type",
+              "list_price",
+              "mpn",
+              "package_dimensions",
+              "package_weight_oz",
+              "title",
+              "upc"
+            ],
+            "photos": 1,
+            "missing": []
+          }
+        ]
+      }
+    }
+  ]
+}

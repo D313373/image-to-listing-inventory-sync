@@ -1,0 +1,117 @@
+NOTE: Folder layout changed — see S-Mart\LAYOUT.md and START_HERE.txt
+
+S-Mart eBay shipping labels
+================================
+
+Purchase path: eBay Sell Logistics API (USPS only, limited-release).
+Fulfillment path: Sell Fulfillment API (orders + mark shipped).
+Print path: Zebra ZP 500 (LABEL_PRINTER) for shipping postage labels only
+  (ZPL RAW preferred; PDF printto fallback).
+Packing-slip cards on sale: second Zebra via EBAY_PACKING_SLIP_PRINTER
+  (bin_location + unit + order/buyer). Hooked from ship_orders sold sync.
+Shelf placement uses SHELF_LABEL.txt — not either Zebra.
+
+Schema (catalog / master CSVs)
+------------------------------
+When status=sold, these columns hold ops + buyer PII:
+
+  ebay_order_id, ebay_line_item_id
+  ebay_buyer_user_id, ebay_buyer_username          ← PII (purge on deletion)
+  ship_to_name, ship_to_phone                     ← PII
+  ship_to_address1/2, city, state, postal, country ← PII
+  ship_carrier, ship_service, tracking_number
+  ebay_shipment_id, ebay_shipping_quote_id
+  shipping_label_status   none|pending|quoted|purchased|printed|failed|purged
+  shipping_label_error, label_printed_at
+  package_weight_oz, package_length_in, package_width_in, package_height_in
+
+Commands
+--------
+  py -3.11 tools\ship_orders.py migrate-schema
+  py -3.11 tools\ship_orders.py sync-orders
+  py -3.11 tools\ship_orders.py purchase --unit-id <TAG>
+  py -3.11 tools\ship_orders.py print --unit-id <TAG>
+  py -3.11 tools\ship_orders.py run
+  py -3.11 tools\ship_orders.py watch          # poll forever (also via run_intake)
+  py -3.11 tools\label_print.py --shipping --unit-id <TAG>
+
+Auto (recommended)
+------------------
+run_intake.ps1 / run_intake.py starts ship_orders watch alongside email+process.
+Every EBAY_SHIP_POLL_SECONDS (default 60):
+  1) sync unfulfilled orders → status=sold + ship_to_* + alert file
+  2) purchase USPS label via Sell Logistics (if EBAY_SHIP_AUTO_PURCHASE=true)
+  3) print on Zebra (if EBAY_SHIP_AUTO_PRINT=true)
+
+Until Sell Logistics API access is granted, keep purchase/print OFF in tools/.env:
+  EBAY_SHIP_AUTO_PURCHASE=false
+  EBAY_SHIP_AUTO_PRINT=false
+Watcher still marks Sold + ship-to so you know what to pack; buy labels in Seller Hub.
+
+Alerts land in:
+  _Processing/shipping_alerts/<unit_id>.txt
+  Catalog/.../units/<unit_id>/SHIPPING_NEEDED.txt
+
+BLOCKER — Sell Logistics API (label buy)
+----------------------------------------
+createShippingQuote currently returns HTTP 403 Access denied on this app, and
+refreshing with sell.logistics returns invalid_scope. Until Logistics is
+enabled, auto-sync + alerts work; purchase/print cannot complete.
+
+Do this (developer.ebay.com → your Production app TravisNe-Merchant-PRD):
+  1) Request / enable **Sell Logistics API** (limited release; USPS labels).
+  2) Confirm seller account has eBay shipping label billing / payment method.
+  3) Re-run OAuth user consent so the refresh token includes sell.logistics:
+       - Start marketplace deletion/oauth tunnel:
+           py -3.11 tools\ebay_marketplace_deletion_server.py --tunnel
+       - If tunnel URL changed, prompt api.example.com agent with
+         tools/OAUTH_HOSTINGER_PROMPT.txt (update tunnel base).
+       - On this PC: py -3.11 tools\ebay_oauth_consent.py
+  4) Set in tools/.env:
+       EBAY_INCLUDE_LOGISTICS_SCOPE=true
+  5) Restart run_intake.ps1, then:
+       py -3.11 tools\ship_orders.py purchase --unit-id BW284N3
+       py -3.11 tools\ship_orders.py print --unit-id BW284N3
+
+See also: tools/LOGISTICS_ENABLE_PROMPT.txt (copy/paste for portal + API agent).
+
+Credentials / config required (tools/.env)
+-----------------------------------------
+Already needed for Sell listing:
+  EBAY_CLIENT_ID, EBAY_CLIENT_SECRET, EBAY_REFRESH_TOKEN
+  (refresh token must include scope sell.logistics — re-consent if older token)
+
+Ship-from (warehouse) — required to buy labels:
+  EBAY_SHIP_FROM_NAME=
+  EBAY_SHIP_FROM_PHONE=
+  EBAY_SHIP_FROM_ADDRESS1=
+  EBAY_SHIP_FROM_CITY=
+  EBAY_SHIP_FROM_STATE=
+  EBAY_SHIP_FROM_POSTAL=
+  EBAY_SHIP_FROM_COUNTRY=US
+  EBAY_SHIP_FROM_COMPANY=S-Mart   (optional)
+
+Optional package defaults:
+  EBAY_DEFAULT_LAPTOP_WEIGHT_OZ=96
+  EBAY_DEFAULT_LAPTOP_LEN_IN=18
+  EBAY_DEFAULT_LAPTOP_WID_IN=14
+  EBAY_DEFAULT_LAPTOP_HT_IN=6
+  EBAY_SHIP_RATE_PREFER=cheapest   (or fastest)
+
+Seller account prerequisites (eBay side — not inventable here)
+--------------------------------------------------------------
+1) eBay payment / billing agreement enabled for Logistics labels
+2) Logistics API access (limited release — request/enable for the app if 403)
+3) Fresh OAuth user consent including:
+     sell.fulfillment + sell.logistics (+ existing inventory/account)
+
+Mock testing
+------------
+  EBAY_ENV=mock + mock server running → sync/purchase/download work without real USPS charge.
+  Mock returns SHIPPING_LABEL.zpl suitable for Zebra RAW print tests.
+
+Marketplace Account Deletion
+----------------------------
+Architecture (A): desktop holds PII; api.example.com is the public webhook only.
+  tools/ebay_pii_purge.py + ebay_marketplace_deletion_server.py (see ARCHITECTURE.txt)
+  Portal URL: https://api.example.com/ebay/marketplace-deletion

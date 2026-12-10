@@ -1,0 +1,83 @@
+eBay Marketplace Account Deletion — S-Mart setup
+=====================================================
+
+Architecture: (A) locked + durable host queue
+---------------------------------------------
+Desktop = system of record (CSV, photos, print, agents, PII).
+api.example.com = public HTTPS deletion webhook that must
+  PERSIST notifications + ACK eBay even when this PC is off.
+Desktop run_intake drains the host queue and runs ebay_pii_purge
+  deterministically (no Cursor agent). See host_deletion_queue/README.txt
+  and docs/fulfillment-and-deletion.md.
+
+PII status
+----------
+Sold rows may store buyer/ship-to PII + SHIPPING_LABEL.* files.
+Deletion notifications MUST purge that data, then ACK.
+
+What was built (runs on the desktop)
+------------------------------------
+  tools/ebay_marketplace_deletion_server.py
+    GET  /ebay/marketplace-deletion?challenge_code=...
+         → {"challengeResponse": sha256(challengeCode+token+endpoint)}
+    POST /ebay/marketplace-deletion
+         → purge_buyer_pii(...) then 200 {"status":"accepted"}
+         Audit: _Processing/ebay_marketplace_deletion/notifications.jsonl
+         (notification body redacted; no raw username/userId stored)
+
+  tools/ebay_pii_purge.py
+    Clears BUYER_PII_FIELDS, sets shipping_label_status=purged,
+    deletes SHIPPING_LABEL.* for matched units.
+
+  Env (tools/.env):
+    EBAY_MARKETPLACE_DELETION_VERIFICATION_TOKEN=<REDACTED>
+    EBAY_MARKETPLACE_DELETION_ENDPOINT=https://api.example.com/ebay/marketplace-deletion
+    EBAY_MARKETPLACE_DELETION_PORT=8766
+
+Production URL (portal paste)
+-----------------------------
+  Notification Endpoint URL :
+    https://api.example.com/ebay/marketplace-deletion
+  Verification token :
+    <REDACTED>
+  (endpoint string in .env MUST match portal exactly — used in challenge hash)
+
+Deploy path for (A)
+-------------------
+Goal: eBay hits api.example.com; purge runs on this PC.
+
+Option 1 — Cloudflare named tunnel (preferred)
+  - cloudflared tunnel route dns / ingress:
+      api.example.com → http://127.0.0.1:8766
+  - Keep running on the warehouse PC:
+      py -3.11 tools\ebay_marketplace_deletion_server.py --endpoint https://api.example.com/ebay/marketplace-deletion
+  - Set EBAY_MARKETPLACE_DELETION_ENDPOINT to that exact URL before Save in portal.
+
+Option 2 — Existing VPS already serves api.example.com
+  - Add reverse-proxy path /ebay/marketplace-deletion → desktop tunnel
+    OR reimplement GET challenge + POST that forwards to desktop purge.
+  - Still do not store a second PII database on the VPS for (A).
+
+Needed from user before we finish production wiring
+---------------------------------------------------
+  1) Confirm api.example.com DNS/HTTPS control (Cloudflare or VPS?)
+  2) Deploy access OR approval to create a named cloudflared tunnel
+  3) Keep deletion server process up on the PC (Task Scheduler / service)
+
+One-time portal verify without named tunnel (fallback)
+------------------------------------------------------
+  py -3.11 ebay_marketplace_deletion_server.py --tunnel
+  Paste the printed trycloudflare.com URL into the portal temporarily.
+  After named tunnel is live, update portal Endpoint to api.example.com and Save again.
+
+Portal steps
+------------
+  https://developer.ebay.com/my/keys
+  → Production App ID → Notifications
+  → Marketplace Account Deletion
+  → Email, Endpoint URL, Verification token → Save
+  (server must be reachable for the challenge GET)
+
+After verification succeeds, tell the agent:
+  "Marketplace deletion verified" + final Endpoint URL used
+  so we can retest Production Browse / continue Sell setup.

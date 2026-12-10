@@ -1,0 +1,80 @@
+eBay developer setup for S-Mart
+====================================
+
+Is a ~24 hour wait normal?
+--------------------------
+Yes. eBay's Developers Program says new developer accounts take about
+ONE BUSINESS DAY for approval. You usually will NOT get a celebratory
+email — just try logging into developer.ebay.com again after ~24h.
+You cannot create Application Keysets until that approval clears.
+
+After approval (checklist)
+--------------------------
+1) Create a Production keyset (App ID / Cert ID / Dev ID)
+   https://developer.ebay.com/my/keys
+
+2) Complete marketplace account deletion notifications compliance
+   (Production keysets stay disabled until you subscribe or opt out).
+   S-Mart helper (local + cloudflared tunnel):
+     See tools/EBAY_MARKETPLACE_DELETION.txt
+     py -3.11 tools\ebay_marketplace_deletion_server.py --tunnel
+
+3) User OAuth consent → refresh token (required for Sell listing / orders / labels).
+   Application token (Client ID+Secret) is already enough for Browse.
+   For Sell you need a **refresh token** once:
+
+   a) Host privacy policy (RuName requires a Privacy Policy URL), e.g.:
+        https://api.example.com/privacy
+      Source HTML: tools/privacy_policy.html — ask api.example.com to serve it.
+   b) RuName Auth URLs must be HTTPS (eBay requirement) on api.example.com:
+      Auth Accepted: https://api.example.com/oauth/ebay/callback
+      Auth Declined: https://api.example.com/oauth/ebay/declined
+      Privacy:       https://api.example.com/privacy
+      (Hostinger forwards callback → desktop agent; see OAUTH_HOSTINGER_PROMPT.txt)
+   c) EBAY_RUNAME=Travis_Nelson-TravisNe-Mercha-kycftgeqz in tools/.env
+   d) Keep deletion agent tunnel running, then:
+        py -3.11 tools\ebay_oauth_consent.py
+      Browser → seller Allow → refresh token saved on this PC.
+
+4) In eBay seller account:
+   - Opt in to Business Policies
+   - Create Payment, Fulfillment (shipping), and Return policies
+   - Note their policy IDs from Account API or seller hub
+
+5) Create an inventory location (warehouse / ship-from) and note merchantLocationKey
+
+6) Add to tools/.env (never commit this file):
+
+   EBAY_ENV=production
+   EBAY_CLIENT_ID=...
+   EBAY_CLIENT_SECRET="<REDACTED>"
+   EBAY_DEV_ID=...
+   EBAY_REFRESH_TOKEN="<REDACTED>"
+   EBAY_MARKETPLACE_ID=EBAY_US
+   EBAY_CURRENCY=USD
+   EBAY_FULFILLMENT_POLICY_ID=...
+   EBAY_PAYMENT_POLICY_ID=...
+   EBAY_RETURN_POLICY_ID=...
+   EBAY_MERCHANT_LOCATION_KEY=...
+   EBAY_AUTO_PUBLISH=true
+   EBAY_MIN_LAPTOP_PRICE=250
+   EBAY_PRICE_UNDERCUT=3
+   EBAY_MIN_COMPONENT_PRICE=1
+   EBAY_CATEGORY_LAPTOP=177
+   EBAY_CATEGORY_RAM=170083
+   EBAY_CATEGORY_SSD=175128
+
+How S-Mart uses eBay
+-------------------------
+- Identical laptop configs (same config_key) -> ONE listing, quantity = count
+- Identical components (same brand/spec) -> ONE listing, quantity = sticks/parts
+- Mixed components in one photo -> multiple listings / qty groups as cataloged
+- Price = cheapest Browse active comp minus $3, with HARD MINIMUM $250 for laptops
+  (components keep EBAY_MIN_COMPONENT_PRICE). New offers enable Best Offer (±15% band;
+  see EBAY_BEST_OFFER_* / ship_orders best-offers). Post-sale thank-you via Trading API.
+- After each successful photo intake, tools/process_inbox.py calls ebay sync
+- Manual sync anytime:
+    py -3.11 -m ebay.sync
+  (run from tools/ or: py -3.11 tools/ebay/sync.py)
+
+Until credentials are complete, intake still works; eBay sync is skipped.

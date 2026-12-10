@@ -1,0 +1,23 @@
+{
+  "name": "s-mart-discord-ops",
+  "private": true,
+  "type": "module",
+  "description": "S-Mart Discord admin ops (Agent SDK + thin Discord gateway)",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "dev": "npx --yes @grok/agent-sdk@0.7.6 dev",
+    "validate": "npx --yes @grok/agent-sdk@0.7.6 validate --dir .",
+    "gateway": "npx --yes tsx gateway/discord-gateway.ts",
+    "selftest": "for f in gateway/*.selftest.ts; do npx --yes tsx \"$f\" || exit 1; done"
+  },
+  "dependencies": {
+    "@grok/agent-sdk": "^0.7.6",
+    "tweetnacl": "^1.0.3",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "tsx": "^4.19.0",
+    "typescript": "6.0.3"
+  }
+}
