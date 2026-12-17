@@ -1,0 +1,14 @@
+deletion-host-only pack (MEC-56 / MEC-18)
+==========================================
+
+APPLY: ../deletion-host-only-APPLY.md
+
+ebay/marketplace-deletion/index.php          Host-only ACK + persist queue
+ebay/marketplace-deletion/config.example.php Copy to config.php on host (secrets)
+ebay/marketplace-deletion/.htaccess          Clean URL + deny queue web reads
+ebay/marketplace-deletion/queue/.htaccess    Deny all on queue storage
+
+ebay/agent/marketplace-deletion/index.php    Disabled / queue-mirror (no tunnel 502)
+ebay/agent/marketplace-deletion/.htaccess    Route to index.php
+
+No secrets in this pack. Do not invent RuName.

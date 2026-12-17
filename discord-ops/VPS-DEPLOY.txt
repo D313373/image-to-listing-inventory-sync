@@ -1,0 +1,49 @@
+S-Mart Discord ops — VPS deploy (Ubuntu)
+=============================================
+
+1) Copy this tarball to the VPS and unpack:
+   scp s-mart-discord-ops-vps.tgz root@203.0.113.10:/opt/
+   ssh root@203.0.113.10
+   cd /opt && tar -xzf s-mart-discord-ops-vps.tgz
+   cd /opt/s-mart-discord-ops
+
+2) Node deps:
+   apt install -y nodejs npm   # if not already
+   npm install
+
+3) Env:
+   cp .env.example .env
+   nano .env
+   Fill: DISCORD_BOT_TOKEN, DISCORD_PUBLIC_KEY, DISCORD_APPLICATION_ID,
+         DISCORD_CHANNEL_BEARER (openssl rand -hex 32), CURSOR_API_KEY
+   Channel/guild IDs are already filled.
+
+4) Run agent + gateway (two terminals / two systemd units):
+   npx --yes "@grok/agent-sdk@0.7.6" serve --dir . --mode single --dev
+   # other process:
+   npx --yes tsx gateway/discord-gateway.ts
+
+5) Public HTTPS for Interactions (after DNS A record → this VPS):
+   nginx proxy 443 → 127.0.0.1:8787
+   certbot --nginx -d ops.YOURDOMAIN
+   Discord Portal → Interactions Endpoint URL:
+     https://ops.YOURDOMAIN/interactions
+
+6) Smoke: message #inventory; bot should reply via gateway.
+
+7) Optional: Discord #intake (photo intake channel)
+   Full steps: docs/intake/discord-intake.md ("Deploy on the VPS").
+   a. .env: DISCORD_CHANNEL_INTAKE=<channel id>, INTAKE_SPOOL_DIR, INTAKE_WORKER_URL
+      (see .env.example). Keep EBAY_SELL_PATCH_ENABLED=0 and EBAY_LIST_ENABLED=0.
+   b. mkdir -p /opt/s-mart-discord-ops/intake/spool   (owned by the gateway's service user)
+   c. After PR #1's tarball (docs/APPLY.md), unpack deploy/s-mart-pr2-intake.tgz and copy
+      mail-intake/*.py (incl. intake_*.py, discord_intake*.py, units_api.py) to
+      /opt/s-mart-discord-ops/mail-intake/ and
+      mail-intake/systemd/s-mart-intake-worker.service to /etc/systemd/system/
+      pip3 install -r mail-intake/requirements.txt   # Pillow
+      systemctl daemon-reload && systemctl enable --now s-mart-intake-worker
+      curl -s http://127.0.0.1:8788/healthz
+   d. Restart the gateway (it registers /intake): systemctl restart s-mart-discord-gateway
+      curl -s http://127.0.0.1:8787/healthz   -> "intake":true
+   e. Bot permissions in #intake: Send Messages (+ in Threads), Create Public Threads,
+      Embed Links, Read Message History, Pin Messages.

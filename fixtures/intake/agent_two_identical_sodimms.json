@@ -1,0 +1,30 @@
+{
+  "_comment": "Live case: 2 photos, both show the same two SK hynix 16GB DDR4-2400 SODIMMs, no 'lot' word. Expected: ONE item, count 2 -> qty_on_hand 2 (photos are never added together).",
+  "version": 1,
+  "photos": [
+    {"n": 1, "quality": "ok", "note": "two SODIMMs side by side, labels readable"},
+    {"n": 2, "quality": "ok", "note": "same two SODIMMs, back side"}
+  ],
+  "items": [
+    {
+      "label": "DDR4 SODIMM",
+      "photo_numbers": [1, 2],
+      "crop_box": null,
+      "item_type": "ram",
+      "is_lot": false,
+      "count": 2,
+      "count_note": "both photos show the same 2 sticks",
+      "title": "SK hynix 16GB DDR4-2400 SODIMM HMA82GS6CJR8N-UH",
+      "brand": "SK hynix",
+      "mpn": "HMA82GS6CJR8N-UH",
+      "upc": null,
+      "aspects": {"Brand": ["SK hynix"], "Type": ["DDR4 SDRAM"], "Capacity": ["16 GB"], "Speed": ["2400 MHz"], "Form Factor": ["SODIMM"], "Number of Modules": ["1"]},
+      "condition_id": "USED_GOOD",
+      "condition_description": "Pulled from a laptop; labels intact, contacts look clean. Not tested.",
+      "description_text": "16GB DDR4-2400 SODIMM laptop memory module.",
+      "package": null,
+      "confidence": 0.9
+    }
+  ],
+  "notes": null
+}

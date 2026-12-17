@@ -1,0 +1,22 @@
+[Unit]
+Description=S-Mart Discord #intake worker (loopback HTTP, units API only)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/s-mart-discord-ops/mail-intake
+# '-' = a missing file is silent. systemd ignores `export K=v` lines; the worker re-reads the same file itself (see /healthz config).
+EnvironmentFile=-/opt/s-mart-discord-ops/.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /opt/s-mart-discord-ops/mail-intake/discord_intake_server.py
+Restart=always
+RestartSec=5
+Nice=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/opt/s-mart-discord-ops/intake
+
+[Install]
+WantedBy=multi-user.target

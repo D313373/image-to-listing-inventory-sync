@@ -1,0 +1,12 @@
+[Unit]
+Description=Poll Hostinger Mail intake every 2 minutes
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=2min
+AccuracySec=15s
+Persistent=true
+Unit=s-mart-mail-intake.service
+
+[Install]
+WantedBy=timers.target

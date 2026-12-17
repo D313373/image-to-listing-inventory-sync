@@ -1,0 +1,16 @@
+[Unit]
+Description=S-Mart Hostinger Mail intake (one poll)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/s-mart-discord-ops/mail-intake
+EnvironmentFile=-/opt/s-mart-discord-ops/.env
+ExecStart=/usr/bin/python3 /opt/s-mart-discord-ops/mail-intake/mail_intake_poller.py
+Nice=10
+# Do not wipe email_state on failure
+SuccessExitStatus=0
+
+[Install]
+WantedBy=multi-user.target

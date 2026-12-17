@@ -1,0 +1,13 @@
+[Unit]
+Description=S-Mart inventory reconciliation (eBay imports, sold sync, quantity sync)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/s-mart/tools
+EnvironmentFile=-/opt/s-mart-discord-ops/.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/s-mart/tools/bin/inventory-sync.sh
+Nice=10
+TimeoutStartSec=10min

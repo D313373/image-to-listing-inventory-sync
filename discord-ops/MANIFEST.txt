@@ -1,0 +1,9 @@
+Files relative to /opt/s-mart-discord-ops after extract:
+
+gateway/discord-gateway.ts          (replace)
+gateway/listing-edit.ts             (new)
+gateway/listing-edit.selftest.ts    (new; optional)
+bot/instructions.md                 (replace)
+bot/skills/channel-routing.md       (replace)
+env.example                         (copy/merge → .env.example; append EBAY_SELL_PATCH_ENABLED=0 to live .env)
+

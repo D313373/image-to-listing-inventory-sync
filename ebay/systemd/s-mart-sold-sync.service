@@ -1,0 +1,13 @@
+[Unit]
+Description=S-Mart eBay orders -> units sold sync (dry run unless EBAY_SOLD_SYNC_APPLY=1)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/s-mart/tools
+EnvironmentFile=-/opt/s-mart-discord-ops/.env
+Environment=PYTHONUNBUFFERED=1
+# --apply only takes effect when EBAY_SOLD_SYNC_APPLY=1 is set in .env; without it this is a dry run (notices only).
+ExecStart=/usr/bin/python3 -m ebay.sold_sync --apply
+Nice=10

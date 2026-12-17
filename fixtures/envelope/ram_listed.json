@@ -1,0 +1,176 @@
+{
+  "ebay": {
+    "item": {
+      "sku": "RAMCRUCIAL16GBDDR43200SODIMMCL2216DDR432007F153E2D",
+      "locale": "en_US",
+      "availability": {
+        "shipToLocationAvailability": {
+          "quantity": 2,
+          "availabilityDistributions": [
+            {
+              "merchantLocationKey": "LOC1",
+              "quantity": 2
+            }
+          ]
+        }
+      },
+      "condition": "NEW_OTHER",
+      "conditionDescription": "Pulled from new system; tested.",
+      "conditionDescriptors": [
+        {
+          "name": "40001",
+          "values": [
+            "400010"
+          ],
+          "additionalInfo": "tested"
+        }
+      ],
+      "packageWeightAndSize": {
+        "dimensions": {
+          "length": 6,
+          "width": 3,
+          "height": 1,
+          "unit": "INCH"
+        },
+        "weight": {
+          "value": 1,
+          "unit": "OUNCE"
+        },
+        "packageType": "PADDED_BAGS",
+        "shippingIrregular": false
+      },
+      "product": {
+        "title": "Crucial 16GB DDR4-3200 SODIMM CL22 CT16G4SFRA32A.C8FF",
+        "description": "<h2>Crucial 16GB</h2><ul><li><b>Type:</b> DDR4</li></ul>",
+        "aspects": {
+          "Brand": [
+            "Crucial"
+          ],
+          "Type": [
+            "DDR4 SDRAM"
+          ],
+          "Capacity": [
+            "16 GB"
+          ],
+          "Speed": [
+            "3200 MHz"
+          ]
+        },
+        "brand": "Crucial",
+        "mpn": "CT16G4SFRA32A.C8FF",
+        "upc": [
+          "649528787000"
+        ],
+        "epid": "2323001234",
+        "imageUrls": [
+          "https://api.example.com/uploads/inventory/24/a.jpg"
+        ],
+        "videoIds": [
+          "v1"
+        ],
+        "someFutureProductKey": {
+          "x": 1
+        }
+      },
+      "someFutureField": {
+        "keep": [
+          "me"
+        ]
+      }
+    },
+    "offer": {
+      "offerId": "358385942011",
+      "sku": "RAMCRUCIAL16GBDDR43200SODIMMCL2216DDR432007F153E2D",
+      "marketplaceId": "EBAY_US",
+      "format": "FIXED_PRICE",
+      "availableQuantity": 2,
+      "categoryId": "170083",
+      "secondaryCategoryId": "175669",
+      "listingDescription": "<h2>Crucial 16GB</h2><ul><li><b>Type:</b> DDR4</li></ul>",
+      "listingPolicies": {
+        "fulfillmentPolicyId": "F1",
+        "paymentPolicyId": "P1",
+        "returnPolicyId": "R1",
+        "bestOfferTerms": {
+          "bestOfferEnabled": true
+        },
+        "eBayPlusIfEligible": false
+      },
+      "merchantLocationKey": "LOC1",
+      "pricingSummary": {
+        "price": {
+          "value": "55.99",
+          "currency": "USD"
+        }
+      },
+      "includeCatalogProductDetails": false,
+      "regulatory": {
+        "hazmat": {
+          "statementKeys": [
+            "S1"
+          ]
+        }
+      },
+      "someFutureOfferField": 7,
+      "status": "PUBLISHED",
+      "listing": {
+        "listingId": "100000000008",
+        "listingStatus": "ACTIVE",
+        "soldQuantity": 0
+      }
+    },
+    "compat": {
+      "compatibleProducts": [
+        {
+          "productFamilyProperties": {
+            "make": "Dell"
+          }
+        }
+      ]
+    }
+  },
+  "unit_before": {
+    "id": 24,
+    "unit_id": "RAM_CRUCIAL_16GB_3200_7F153E",
+    "status": "listed",
+    "item_type": "ram",
+    "qty_on_hand": null,
+    "list_price": null,
+    "ebay_sku": null,
+    "ebay_offer_id": null,
+    "ebay_item_id": null,
+    "description_html": null,
+    "item_specifics": null,
+    "category_id": null,
+    "title": "Crucial 16GB DDR4-3200",
+    "ebay_inventory_item": {},
+    "ebay_offer": {},
+    "ebay_offer_listing": null,
+    "ebay_product_compatibility": null,
+    "ebay_sync_meta": null
+  },
+  "expect_columns": {
+    "qty_on_hand": 2,
+    "list_price": "55.99",
+    "ebay_item_id": "100000000008",
+    "ebay_offer_id": "358385942011",
+    "category_id": "170083",
+    "secondary_category_id": "175669",
+    "condition_id": "NEW_OTHER",
+    "brand": "Crucial",
+    "mpn": "CT16G4SFRA32A.C8FF",
+    "upc": "649528787000",
+    "epid": "2323001234",
+    "fulfillment_policy_id": "F1",
+    "payment_policy_id": "P1",
+    "return_policy_id": "R1",
+    "merchant_location_key": "LOC1",
+    "marketplace_id": "EBAY_US",
+    "package_weight_oz": 1.0,
+    "package_length_in": 6.0,
+    "package_width_in": 3.0,
+    "package_height_in": 1.0,
+    "ebay_sku": "RAMCRUCIAL16GBDDR43200SODIMMCL2216DDR432007F153E2D",
+    "condition_description": "Pulled from new system; tested."
+  }
+}

@@ -1,0 +1,13 @@
+[Unit]
+Description=S-Mart Discord Gateway
+After=network.target s-mart-discord-agent.service
+Requires=s-mart-discord-agent.service
+[Service]
+Type=simple
+WorkingDirectory=/opt/s-mart-discord-ops
+EnvironmentFile=/opt/s-mart-discord-ops/.env
+ExecStart=/bin/bash -lc 'set -a; source /opt/s-mart-discord-ops/.env; set +a; cd /opt/s-mart-discord-ops && exec npx --yes tsx gateway/discord-gateway.ts'
+Restart=always
+RestartSec=5
+[Install]
+WantedBy=multi-user.target
